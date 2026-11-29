@@ -8,6 +8,9 @@ Document production and accessibility · framework · 0.1.2
 
 Framework bird: Oilbird.
 
+<!-- blyx-repository-traffic -->
+[![GitHub views, clones, stars and forks for blyx-sheet-recalc](https://raw.githubusercontent.com/Rahulchaube1/blyxxxx/refs/heads/codex/github-traffic/cards/blyx-sheet-recalc.svg)](https://github.com/Rahulchaube1/blyxxxx/blob/codex/github-traffic/README.md#blyx-sheet-recalc)
+
 ## Drive the workflow
 
 Start with `sheet_recalc_start()`. For each event call `sheet_recalc_step(snapshot, event, value)`, persist the returned snapshot, and dispatch `sheet_recalc_command(snapshot)` to your application’s adapter. The host owns I/O, event ordering, duplicate detection and durable command delivery. A matching event produces one command. Rejected events retain the phase and saved quantity. An invalid snapshot yields an empty vector.
