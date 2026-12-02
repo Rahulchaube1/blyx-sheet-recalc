@@ -1,0 +1,63 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use sheet_recalc;
+
+pub fn sheet_recalc_verify_install() -> i64 {
+    let mut state = sheet_recalc_start();
+    state = sheet_recalc_step(state, "edit", 1.0);
+    if (sheet_recalc_command(state)) != "mark_dirty" { return 1; }
+    state = sheet_recalc_step(state, "run", 0.0);
+    if (sheet_recalc_command(state)) != "evaluate_cells" { return 2; }
+    state = sheet_recalc_step(state, "edit", 2.0);
+    if (sheet_recalc_command(state)) != "invalidate_run" { return 3; }
+    state = sheet_recalc_step(state, "result", 1.0);
+    if (sheet_recalc_command(state)) != "reject" { return 4; }
+    state = sheet_recalc_step(state, "run", 0.0);
+    if (sheet_recalc_command(state)) != "evaluate_cells" { return 5; }
+    state = sheet_recalc_step(state, "result", 2.0);
+    if (sheet_recalc_command(state)) != "publish_values" { return 6; }
+    if (len(sheet_recalc_step([], "bad", 0.0))) != 0 { return 7; }
+    if (sheet_recalc_command(sheet_recalc_step(sheet_recalc_start(), "unrecognized", 0.0))) != "reject" { return 8; }
+    if (len(sheet_recalc_replay(args_new(), [1]))) != 0 { return 9; }
+    let mut events = args_new();
+    events = args_push(events, "edit");
+    events = args_push(events, "run");
+    events = args_push(events, "edit");
+    events = args_push(events, "run");
+    events = args_push(events, "result");
+    if (sheet_recalc_command(sheet_recalc_replay(events, [1, 0, 2, 0, 2]))) != "publish_values" { return 10; }
+    let branch_0 = sheet_recalc_step([0, 0, 0], "edit", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && sheet_recalc_command(branch_0) == "mark_dirty") != true { return 11; }
+    let branch_1 = sheet_recalc_step([1, 0, 0], "edit", 1.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && sheet_recalc_command(branch_1) == "coalesce_edits") != true { return 12; }
+    let branch_2 = sheet_recalc_step([1, 0, 0], "run", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && sheet_recalc_command(branch_2) == "evaluate_cells") != true { return 13; }
+    let branch_3 = sheet_recalc_step([2, 0, 0], "edit", 1.0);
+    if (at(branch_3, 0) == 1.0 && at(branch_3, 1) == 1.0 && sheet_recalc_command(branch_3) == "invalidate_run") != true { return 14; }
+    let branch_4 = sheet_recalc_step([2, 0, 0], "result", 0.0);
+    if (at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && sheet_recalc_command(branch_4) == "publish_values") != true { return 15; }
+    let branch_5 = sheet_recalc_step([3, 0, 0], "edit", 1.0);
+    if (at(branch_5, 0) == 1.0 && at(branch_5, 1) == 1.0 && sheet_recalc_command(branch_5) == "mark_dirty") != true { return 16; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn sheet_recalc_check_name(code: i64) -> str {
+    if code == 1 { return "edit 1.0: mark_dirty"; }
+    if code == 2 { return "run 0.0: evaluate_cells"; }
+    if code == 3 { return "edit 2.0: invalidate_run"; }
+    if code == 4 { return "result 1.0: reject"; }
+    if code == 5 { return "run 0.0: evaluate_cells"; }
+    if code == 6 { return "result 2.0: publish_values"; }
+    if code == 7 { return "len(sheet_recalc_step([], \"bad\", 0.0))"; }
+    if code == 8 { return "sheet_recalc_command(sheet_recalc_step(sheet_recalc_start(), \"unrecognized\", 0.0))"; }
+    if code == 9 { return "len(sheet_recalc_replay(args_new(), [1]))"; }
+    if code == 10 { return "sheet_recalc_command(sheet_recalc_replay(events, [1, 0, 2, 0, 2]))"; }
+    if code == 11 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && sheet_recalc_command(branch_0) == \"mark_dirty\""; }
+    if code == 12 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && sheet_recalc_command(branch_1) == \"coalesce_edits\""; }
+    if code == 13 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && sheet_recalc_command(branch_2) == \"evaluate_cells\""; }
+    if code == 14 { return "at(branch_3, 0) == 1.0 && at(branch_3, 1) == 1.0 && sheet_recalc_command(branch_3) == \"invalidate_run\""; }
+    if code == 15 { return "at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && sheet_recalc_command(branch_4) == \"publish_values\""; }
+    if code == 16 { return "at(branch_5, 0) == 1.0 && at(branch_5, 1) == 1.0 && sheet_recalc_command(branch_5) == \"mark_dirty\""; }
+    ""
+}
