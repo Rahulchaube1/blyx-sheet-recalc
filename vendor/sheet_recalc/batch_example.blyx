@@ -1,0 +1,13 @@
+use std::cli;
+use sheet_recalc;
+use batch;
+
+fn main() {
+    let first = sheet_recalc_replay_chunk(sheet_recalc_start(), args_push(args_push(args_new(), "edit"), "unrecognized"), [1.0, 0]);
+    let checkpoint = sheet_recalc_resume(first);
+    let tail = sheet_recalc_replay_chunk(checkpoint, args_push(args_push(args_push(args_push(args_new(), "run"), "edit"), "run"), "result"), [0.0, 2.0, 0.0, 2.0]);
+    println!("Accepted events before retry");
+    println!(at(first, 1));
+    println!(sheet_recalc_command(checkpoint));
+    println!(sheet_recalc_command(sheet_recalc_resume(tail)));
+}
